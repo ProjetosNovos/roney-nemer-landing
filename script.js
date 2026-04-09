@@ -3,6 +3,19 @@
    Scroll nativo + animacoes leves
    ========================================================= */
 
+// ============ PREVENIR PINCH-ZOOM NO iOS SAFARI ============
+// iOS Safari ignora user-scalable=no, entao bloqueamos manualmente
+document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
+// Double-tap zoom
+let __lastTouchEnd = 0;
+document.addEventListener("touchend", (e) => {
+  const now = Date.now();
+  if (now - __lastTouchEnd <= 300) e.preventDefault();
+  __lastTouchEnd = now;
+}, { passive: false });
+
 // ============ LOADER ============
 function hideLoader() {
   document.getElementById("loader")?.classList.add("hidden");
