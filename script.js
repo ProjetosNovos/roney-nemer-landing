@@ -664,6 +664,94 @@ function setUrnaProgress(progress) {
   }
 }
 
+// ============ URNA INTERATIVA — TOQUE NO MOBILE ============
+// O usuario digita o numero como numa urna real (so smartphone)
+if (isMobileLayout && urnaEl && urnaKeysEl) {
+  let mobileTyped = [];
+  let mobileConfirmed = false;
+
+  const mDigitEls = urnaEl.querySelectorAll(".urna-input .ud");
+  const mStateTyping = urnaEl.querySelector(".urna-typing");
+  const mStateConfirmed = urnaEl.querySelector(".urna-confirmed");
+  const mConfirmedName = urnaEl.querySelector(".confirmed-name");
+  const mNameEl = urnaEl.querySelector(".ud-name");
+  const mPartyEl = urnaEl.querySelector(".ud-party");
+  const mPhotoImg = urnaEl.querySelector(".urna-photo img");
+
+  function mPressFx(key) {
+    const k = urnaKeysEl.querySelector(`[data-key="${key}"]`);
+    if (!k) return;
+    k.classList.remove("pressed");
+    void k.offsetWidth;
+    k.classList.add("pressed");
+    if (k._mtt) clearTimeout(k._mtt);
+    k._mtt = setTimeout(() => k.classList.remove("pressed"), 380);
+  }
+
+  function mAddDigit(d) {
+    if (mobileTyped.length >= 5) return;
+    const idx = mobileTyped.length;
+    mobileTyped.push(d);
+    const el = mDigitEls[idx];
+    if (!el) return;
+    el.textContent = d;
+    el.classList.remove("filled");
+    void el.offsetWidth;
+    el.classList.add("filled");
+
+    // Se completou 5 digitos e for 44144, revela info do candidato
+    if (mobileTyped.length === 5 && mobileTyped.join("") === "44144") {
+      if (mNameEl) mNameEl.textContent = "HAMILTON TATU";
+      if (mPartyEl) mPartyEl.textContent = "PL";
+      if (mPhotoImg) mPhotoImg.style.opacity = "1";
+    }
+  }
+
+  function mCorrigir() {
+    mobileTyped = [];
+    mDigitEls.forEach((el) => {
+      el.textContent = "_";
+      el.classList.remove("filled");
+    });
+    if (mNameEl) mNameEl.textContent = "—";
+    if (mPartyEl) mPartyEl.textContent = "—";
+    if (mPhotoImg) mPhotoImg.style.opacity = "0.15";
+  }
+
+  function mConfirmar() {
+    if (mobileTyped.length !== 5) return;
+    mobileConfirmed = true;
+    const numero = mobileTyped.join("");
+    if (mConfirmedName) {
+      mConfirmedName.textContent =
+        numero === "44144"
+          ? "HAMILTON TATU · 44144"
+          : `VOCÊ DIGITOU · ${numero}`;
+    }
+    if (mStateTyping) mStateTyping.classList.remove("active");
+    if (mStateConfirmed) mStateConfirmed.classList.add("active");
+
+    // Confete
+    const rect = urnaEl.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      fireConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+  }
+
+  urnaKeysEl.querySelectorAll("[data-key]").forEach((k) => {
+    k.style.cursor = "pointer";
+    k.style.userSelect = "none";
+    k.addEventListener("click", () => {
+      const key = k.dataset.key;
+      mPressFx(key);
+      if (mobileConfirmed) return;
+      if (key === "corrige") return mCorrigir();
+      if (key === "confirma") return mConfirmar();
+      if (/^[0-9]$/.test(key)) mAddDigit(key);
+    });
+  });
+}
+
 // ============ ACORDA SAMAMBAIA — entrada das linhas ============
 function initAcordaTitle() {
   const lines = document.querySelectorAll(".acorda-title .ac-line");
