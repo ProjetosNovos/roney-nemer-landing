@@ -1802,11 +1802,14 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   border-left: 1px solid var(--ink-line);
 }
 .apoio {
-  padding: 36px 32px;
+  padding: 32px 28px;
   border-right: 1px solid var(--ink-line);
   border-bottom: 1px solid var(--ink-line);
   transition: background 0.4s, transform 0.4s;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 .apoio:hover {
   background: var(--blue);
@@ -1816,13 +1819,46 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .apoio:hover .apoio-name { color: #fff; }
 .apoio:hover .apoio-role { color: var(--gold); }
 .apoio:hover p { color: rgba(255, 255, 255, 0.85); }
+.apoio:hover .apoio-photo {
+  border-color: var(--gold);
+  box-shadow: 0 8px 24px rgba(224, 181, 74, 0.3);
+}
+
+.apoio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.apoio-titles {
+  flex: 1;
+  min-width: 0;
+}
+.apoio-photo {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--ink-line);
+  background: var(--bg-cream);
+  transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.apoio-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 .apoio-name {
   font-family: var(--font-display);
-  font-size: clamp(24px, 2vw, 32px);
+  font-size: clamp(22px, 1.9vw, 30px);
   color: var(--ink);
   letter-spacing: -0.5px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  line-height: 1.1;
   transition: color 0.4s;
 }
 .apoio-role {
@@ -1830,7 +1866,6 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   color: var(--blue);
   letter-spacing: 1px;
   text-transform: uppercase;
-  margin-bottom: 16px;
   transition: color 0.4s;
 }
 .apoio p {
@@ -1838,6 +1873,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   color: var(--ink-mid);
   line-height: 1.6;
   transition: color 0.4s;
+  margin: 0;
 }
 
 /* ========================
@@ -3628,7 +3664,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 
   /* APOIOS */
   .apoios-grid { grid-template-columns: 1fr; }
-  .apoio { padding: 24px 20px; }
+  .apoio { padding: 24px 20px; gap: 12px; }
+  .apoio-photo { width: 52px; height: 52px; border-radius: 10px; }
   .apoio-name { font-size: clamp(20px, 5vw, 24px); }
   .apoio-role { font-size: 10px; }
   .apoio p { font-size: 12px; }
