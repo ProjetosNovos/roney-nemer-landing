@@ -1,5 +1,5 @@
 /* =========================================================
-   TATU DO BEM — Landing Page
+   RÔNEY NEMER — Landing Page
    Scroll nativo + animacoes leves
    ========================================================= */
 
@@ -77,7 +77,7 @@ function refreshCache() {
   cachedDocHeight = document.documentElement.scrollHeight - cachedViewport;
   isMobileLayout = window.innerWidth < 1024;
 
-  if (bandeirasPin && bandeirasList && !isMobileLayout) {
+  if (bandeirasPin && bandeirasList) {
     const rect = bandeirasPin.getBoundingClientRect();
     bandeirasPinTop = rect.top + window.scrollY;
     bandeirasPinHeight = bandeirasPin.offsetHeight;
@@ -206,8 +206,8 @@ function onScroll() {
       setUrnaProgress(vp);
     }
 
-    // BANDEIRAS PINNED — scroll horizontal automatico (so desktop)
-    if (!isMobileLayout && bandeirasList && bandeirasPinHeight > 0) {
+    // BANDEIRAS PINNED — scroll horizontal automatico (desktop e mobile)
+    if (bandeirasList && bandeirasPinHeight > 0) {
       const pinScroll = bandeirasPinHeight - cachedViewport;
       const localScroll = scroll - bandeirasPinTop;
       let bp = 0;
@@ -496,7 +496,7 @@ function fireConfetti(originX, originY) {
   canvas.height = window.innerHeight;
   const ctx = canvas.getContext("2d");
 
-  const colors = ["#e0b54a", "#f4d772", "#ffeb99", "#1d4fd8", "#2f6fee", "#ffffff"];
+  const colors = ["#ffd24a", "#ffdf6b", "#fff0a3", "#ffb400", "#ffd000", "#ffffff"];
   const particles = [];
   const cx = originX || window.innerWidth / 2;
   const cy = originY || window.innerHeight / 2;
@@ -556,7 +556,7 @@ function fireConfetti(originX, originY) {
 const urnaEl = document.getElementById("urnaSim");
 const urnaKeysEl = document.getElementById("urnaKeys");
 let urnaState = {
-  sequence: ["4", "4", "1", "4", "4"],
+  sequence: ["?", "?"],
   digitEls: null,
   nameEl: null,
   partyEl: null,
@@ -594,10 +594,11 @@ function setUrnaProgress(progress) {
   const confirmedStart = 0.72;
 
   // Calcular quantos digitos estao preenchidos
+  const totalDigits = sequence.length;
   let targetDigits = -1;
   if (progress >= typeStart) {
     const typeProgress = (progress - typeStart) / (typeEnd - typeStart);
-    targetDigits = Math.min(5, Math.floor(typeProgress * 5));
+    targetDigits = Math.min(totalDigits, Math.floor(typeProgress * totalDigits));
   }
 
   // Atualizar digitos
@@ -605,7 +606,7 @@ function setUrnaProgress(progress) {
     // Quando avanca: dispara press effect pra cada novo digito
     if (targetDigits > urnaState.filledDigits) {
       for (let i = Math.max(0, urnaState.filledDigits); i < targetDigits; i++) {
-        if (i < 0 || i >= 5) continue;
+        if (i < 0 || i >= totalDigits) continue;
         // Preenche digito
         digitEls[i].textContent = sequence[i];
         digitEls[i].classList.remove("filled");
@@ -624,7 +625,7 @@ function setUrnaProgress(progress) {
       }
     } else {
       // Voltando: limpar digitos
-      for (let i = targetDigits; i < 5; i++) {
+      for (let i = targetDigits; i < totalDigits; i++) {
         if (i < 0) continue;
         digitEls[i].textContent = "_";
         digitEls[i].classList.remove("filled");
@@ -634,10 +635,10 @@ function setUrnaProgress(progress) {
   }
 
   // Mostrar nome/foto quando todos digitos preenchidos
-  if (targetDigits >= 5) {
-    if (nameEl && nameEl.textContent !== "HAMILTON TATU") {
-      nameEl.textContent = "HAMILTON TATU";
-      partyEl.textContent = "PL";
+  if (targetDigits >= totalDigits) {
+    if (nameEl && nameEl.textContent !== "RÔNEY NEMER") {
+      nameEl.textContent = "RÔNEY NEMER";
+      partyEl.textContent = "PP";
       if (photoImg) photoImg.style.opacity = "1";
     }
   } else {
@@ -701,8 +702,10 @@ if (isMobileLayout && urnaEl && urnaKeysEl) {
     k._mtt = setTimeout(() => k.classList.remove("pressed"), 380);
   }
 
+  const M_TOTAL = urnaState.sequence.length;
+
   function mAddDigit(d) {
-    if (mobileTyped.length >= 5) return;
+    if (mobileTyped.length >= M_TOTAL) return;
     const idx = mobileTyped.length;
     mobileTyped.push(d);
     const el = mDigitEls[idx];
@@ -712,10 +715,10 @@ if (isMobileLayout && urnaEl && urnaKeysEl) {
     void el.offsetWidth;
     el.classList.add("filled");
 
-    // Se completou 5 digitos e for 44144, revela info do candidato
-    if (mobileTyped.length === 5 && mobileTyped.join("") === "44144") {
-      if (mNameEl) mNameEl.textContent = "HAMILTON TATU";
-      if (mPartyEl) mPartyEl.textContent = "PL";
+    // Numero oficial ainda nao definido: qualquer sequencia completa revela o candidato
+    if (mobileTyped.length === M_TOTAL) {
+      if (mNameEl) mNameEl.textContent = "RÔNEY NEMER";
+      if (mPartyEl) mPartyEl.textContent = "PP";
       if (mPhotoImg) mPhotoImg.style.opacity = "1";
     }
   }
@@ -732,14 +735,10 @@ if (isMobileLayout && urnaEl && urnaKeysEl) {
   }
 
   function mConfirmar() {
-    if (mobileTyped.length !== 5) return;
+    if (mobileTyped.length !== M_TOTAL) return;
     mobileConfirmed = true;
-    const numero = mobileTyped.join("");
     if (mConfirmedName) {
-      mConfirmedName.textContent =
-        numero === "44144"
-          ? "HAMILTON TATU · 44144"
-          : `VOCÊ DIGITOU · ${numero}`;
+      mConfirmedName.textContent = "RÔNEY NEMER · PROGRESSISTAS";
     }
     if (mStateTyping) mStateTyping.classList.remove("active");
     if (mStateConfirmed) mStateConfirmed.classList.add("active");
@@ -765,7 +764,7 @@ if (isMobileLayout && urnaEl && urnaKeysEl) {
   });
 }
 
-// ============ ACORDA SAMAMBAIA — entrada das linhas ============
+// ============ TITULO DO MOVIMENTO — entrada das linhas ============
 function initAcordaTitle() {
   const lines = document.querySelectorAll(".acorda-title .ac-line");
   if (!lines.length) return;
@@ -849,7 +848,7 @@ function initTextReveal() {
 }
 initTextReveal();
 
-// ============ NUMERO 44144 SCRAMBLE ============
+// ============ NUMERO DO PARTIDO SCRAMBLE ============
 const votoDigits = document.querySelectorAll(".voto-number .d");
 if (votoDigits.length && "IntersectionObserver" in window) {
   const votoObs = new IntersectionObserver(
@@ -923,7 +922,7 @@ function initActiveSection() {
     { id: "home", label: "Início" },
     { id: "sobre", label: "Sobre" },
     { id: "bandeiras", label: "Bandeiras" },
-    { id: "voto", label: "44144" },
+    { id: "voto", label: "★" },
     { id: "trajetoria", label: "Trajetória" },
     { id: "contato", label: "Contato" },
   ];
@@ -995,14 +994,14 @@ backToTopBtn?.addEventListener("click", () => {
     });
   }, 100);
 
-  showToast("Voltando ao topo", "★ Tatu do Bem 44144");
+  showToast("Voltando ao topo", "★ Rôney Nemer · Progressistas");
 });
 
 // ============ SHARE (Web Share API + fallback) ============
 async function sharePage() {
   const shareData = {
-    title: "Hamilton Tatu 44144 · Tatu do Bem",
-    text: "Hamilton Tatu — Pré-candidato a Deputado Distrital pelo PL · Vote 44144 em 2026!",
+    title: "Rôney Nemer · Progressistas · DF",
+    text: "Rôney Nemer — Pré-candidato a Deputado Distrital pelo Progressistas (PP) · Trabalho por todo o DF em 2026!",
     url: window.location.href,
   };
   if (navigator.share) {
@@ -1087,14 +1086,17 @@ document.addEventListener("keydown", (e) => {
 // Acoes do modal
 document.querySelector("[data-share-whatsapp]")?.addEventListener("click", () => {
   const text = encodeURIComponent(
-    "★ Vote 44144 — Hamilton Tatu, Tatu do Bem, Deputado Distrital DF · " + window.location.href
+    "★ Rôney Nemer — Progressistas (PP), Deputado Distrital DF · Trabalho por todo o DF · " + window.location.href
   );
   window.open(`https://wa.me/?text=${text}`, "_blank");
   showToast("Abrindo WhatsApp", "Compartilhe com a galera ★", "success");
 });
 
 document.querySelector("[data-copy-number]")?.addEventListener("click", () => {
-  copyToClipboard("44144", "Número 44144 copiado!");
+  copyToClipboard(
+    "Rôney Nemer · Progressistas (PP) · Deputado Distrital DF",
+    "Copiado! Número oficial em breve."
+  );
 });
 
 document.querySelector("[data-share-native]")?.addEventListener("click", () => {
@@ -1104,7 +1106,7 @@ document.querySelector("[data-share-native]")?.addEventListener("click", () => {
 
 // ============ COOKIES BANNER (LGPD) — so fecha por click ============
 const cookiesBanner = document.getElementById("cookiesBanner");
-const COOKIES_KEY = "tatu_cookies_consent";
+const COOKIES_KEY = "roney_cookies_consent";
 
 function showCookiesBanner() {
   if (!cookiesBanner) return;
@@ -1163,9 +1165,7 @@ function preloadImages(srcs) {
 
 // Espera fontes + imagens criticas antes de liberar o site
 const criticalImages = [
-  "img/tatutrasparente.png?v=2",
-  "img/logotatu.png?v=2",
-  "img/logopreta.png?v=2",
+  "img/roney.png?v=3",
 ];
 
 Promise.all([
@@ -1177,6 +1177,6 @@ Promise.all([
 
 // ============ CONSOLE SIGNATURE ============
 console.log(
-  "%c★ TATU DO BEM · 44144 ★",
-  "background: #1d4fd8; color: #e0b54a; font-size: 24px; font-weight: bold; padding: 12px 24px; border-radius: 4px;"
+  "%c★ RÔNEY NEMER · PROGRESSISTAS · DF ★",
+  "background: #ffb400; color: #131002; font-size: 24px; font-weight: bold; padding: 12px 24px; border-radius: 4px;"
 );
